@@ -4,14 +4,14 @@ import { AutoplayVideoCard } from './AutoplayVideoCard';
 
 interface SocialEventsSectionProps {
   onOpenPhoto: (photo: ProjectPhoto) => void;
-  globalSound: boolean;
-  onToggleSound: () => void;
+  activeSoundVideoId: string | null;
+  onToggleVideoSound: (videoId: string) => void;
 }
 
 export const SocialEventsSection: React.FC<SocialEventsSectionProps> = ({
   onOpenPhoto,
-  globalSound,
-  onToggleSound,
+  activeSoundVideoId,
+  onToggleVideoSound,
 }) => {
   const finalVideos = SOCIAL_VIDEOS.filter((v) => !v.isFirst);
 
@@ -67,8 +67,8 @@ export const SocialEventsSection: React.FC<SocialEventsSectionProps> = ({
                 >
                   <AutoplayVideoCard
                     video={video}
-                    globalSoundEnabled={globalSound}
-                    onToggleGlobalSound={onToggleSound}
+                    isSoundActive={activeSoundVideoId === video.id}
+                    onToggleSound={() => onToggleVideoSound(video.id)}
                   />
                 </div>
               ))}

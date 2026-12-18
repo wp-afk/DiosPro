@@ -228,7 +228,7 @@ export const SOCIAL_PHOTOS: ProjectPhoto[] = [
 
 // YouTube Videos exclusively for Social Events
 // Primary video is _CzqDfNtfOM (first clip seen)
-// Final section videos (M3EDJFh2gjM and 8ywoyPF0w-E)
+// Final section videos (M3EDJFh2gjM, 8ywoyPF0w-E and TpwBda9-86Y)
 export const SOCIAL_VIDEOS: VideoProject[] = [
   {
     id: 'vid-hero',
@@ -251,6 +251,14 @@ export const SOCIAL_VIDEOS: VideoProject[] = [
     id: 'vid-film-3',
     title: 'Película de Evento Social II',
     youtubeId: '8ywoyPF0w-E',
+    type: 'social',
+    aspect: '16:9',
+    tag: 'Cinema Social',
+  },
+  {
+    id: 'vid-film-4',
+    title: 'Película de Evento Social III',
+    youtubeId: 'TpwBda9-86Y',
     type: 'social',
     aspect: '16:9',
     tag: 'Cinema Social',

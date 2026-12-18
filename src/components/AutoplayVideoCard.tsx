@@ -1,31 +1,46 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Volume2, VolumeX, Play, ExternalLink } from 'lucide-react';
 import { VideoProject } from '../data/portfolioData';
 
 interface AutoplayVideoCardProps {
   video: VideoProject;
-  globalSoundEnabled?: boolean;
-  onToggleGlobalSound?: () => void;
+  isSoundActive: boolean;
+  onToggleSound: () => void;
   priority?: boolean;
 }
 
 export const AutoplayVideoCard: React.FC<AutoplayVideoCardProps> = ({
   video,
-  globalSoundEnabled,
-  onToggleGlobalSound,
+  isSoundActive,
+  onToggleSound,
   priority = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isInView, setIsInView] = useState(priority);
-  const [isSoundAuthorized, setIsSoundAuthorized] = useState(false);
   const [hasStarted, setHasStarted] = useState(priority);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
 
-  // Sync with global sound setting if provided
+  const sendPlayerCommand = useCallback((func: string, args: unknown[] = []) => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    win.postMessage(
+      JSON.stringify({ event: 'command', func, args }),
+      'https://www.youtube.com'
+    );
+  }, []);
+
+  // Sync mute/unmute state to this specific iframe whenever isSoundActive changes
   useEffect(() => {
-    if (globalSoundEnabled !== undefined) {
-      setIsSoundAuthorized(globalSoundEnabled);
+    if (!hasStarted || !iframeLoaded) return;
+    if (isSoundActive) {
+      sendPlayerCommand('unMute');
+      sendPlayerCommand('setVolume', [100]);
+      sendPlayerCommand('playVideo');
+    } else {
+      sendPlayerCommand('mute');
     }
-  }, [globalSoundEnabled]);
+  }, [isSoundActive, hasStarted, iframeLoaded, sendPlayerCommand]);
 
   // IntersectionObserver to detect when video scrolls into view
   useEffect(() => {
@@ -61,21 +76,33 @@ export const AutoplayVideoCard: React.FC<AutoplayVideoCardProps> = ({
     };
   }, [priority]);
 
-  const toggleSound = (e: React.MouseEvent) => {
+  const handleSoundClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const nextSound = !isSoundAuthorized;
-    setIsSoundAuthorized(nextSound);
-    if (onToggleGlobalSound) {
-      onToggleGlobalSound();
+    if (!hasStarted) {
+      setHasStarted(true);
+    }
+    onToggleSound();
+  };
+
+  const handleIframeLoad = () => {
+    setIframeLoaded(true);
+    if (isSoundActive) {
+      sendPlayerCommand('unMute');
+      sendPlayerCommand('setVolume', [100]);
+      sendPlayerCommand('playVideo');
+    } else {
+      sendPlayerCommand('mute');
     }
   };
 
   const isShort = video.aspect === '9:16';
-  const muteParam = isSoundAuthorized ? '0' : '1';
   const autoplayParam = isInView || hasStarted ? '1' : '0';
+  const originParam =
+    typeof window !== 'undefined' ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
 
-  // Optimized YouTube embed URL
-  const embedUrl = `https://www.youtube.com/embed/${video.youtubeId}?autoplay=${autoplayParam}&mute=${muteParam}&loop=1&playlist=${video.youtubeId}&playsinline=1&enablejsapi=1&rel=0&modestbranding=1`;
+  // Keep mute=1 in URL so browser autoplay always succeeds and iframe doesn't reload on toggle;
+  // audio state is switched live via postMessage.
+  const embedUrl = `https://www.youtube.com/embed/${video.youtubeId}?autoplay=${autoplayParam}&mute=1&loop=1&playlist=${video.youtubeId}&playsinline=1&enablejsapi=1&rel=0&modestbranding=1${originParam}`;
 
   return (
     <div
@@ -87,8 +114,10 @@ export const AutoplayVideoCard: React.FC<AutoplayVideoCardProps> = ({
       {/* If priority or scrolled into view, mount iframe */}
       {hasStarted ? (
         <iframe
+          ref={iframeRef}
           src={embedUrl}
           title={video.title}
+          onLoad={handleIframeLoad}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           className="w-full h-full object-cover"
@@ -117,15 +146,15 @@ export const AutoplayVideoCard: React.FC<AutoplayVideoCardProps> = ({
       {/* Floating Sound Authorization Pill */}
       <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-2">
         <button
-          onClick={toggleSound}
+          onClick={handleSoundClick}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold backdrop-blur-md transition-all shadow-lg ${
-            isSoundAuthorized
+            isSoundActive
               ? 'bg-[#58A472] text-black hover:bg-[#68B682]'
               : 'bg-black/80 text-white hover:bg-black border border-white/20 hover:border-[#58A472]'
           }`}
-          title={isSoundAuthorized ? 'Silenciar sonido' : 'Activar sonido del video'}
+          title={isSoundActive ? 'Silenciar sonido' : 'Activar sonido solo en este video'}
         >
-          {isSoundAuthorized ? (
+          {isSoundActive ? (
             <>
               <Volume2 className="w-3.5 h-3.5 text-black" />
               <span className="text-[11px] uppercase tracking-wider">Sonido Activo</span>

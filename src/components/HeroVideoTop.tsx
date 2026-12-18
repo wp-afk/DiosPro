@@ -5,15 +5,16 @@ import { AutoplayVideoCard } from './AutoplayVideoCard';
 import { Volume2, VolumeX, Sparkles } from 'lucide-react';
 
 interface HeroVideoTopProps {
-  globalSound: boolean;
-  onToggleSound: () => void;
+  activeSoundVideoId: string | null;
+  onToggleVideoSound: (videoId: string) => void;
 }
 
 export const HeroVideoTop: React.FC<HeroVideoTopProps> = ({
-  globalSound,
-  onToggleSound,
+  activeSoundVideoId,
+  onToggleVideoSound,
 }) => {
   const primaryVideo = SOCIAL_VIDEOS[0]; // _CzqDfNtfOM
+  const isPrimarySoundActive = activeSoundVideoId === primaryVideo.id;
 
   return (
     <section id="video-principal" className="pt-24 pb-12 bg-black relative overflow-hidden">
@@ -35,8 +36,8 @@ export const HeroVideoTop: React.FC<HeroVideoTopProps> = ({
         <div className="relative mx-auto max-w-5xl rounded-2xl overflow-hidden shadow-2xl border-2 border-[#6C2E7F]/60 hover:border-[#58A472] transition-colors">
           <AutoplayVideoCard
             video={primaryVideo}
-            globalSoundEnabled={globalSound}
-            onToggleGlobalSound={onToggleSound}
+            isSoundActive={isPrimarySoundActive}
+            onToggleSound={() => onToggleVideoSound(primaryVideo.id)}
             priority={true}
           />
         </div>
@@ -44,13 +45,13 @@ export const HeroVideoTop: React.FC<HeroVideoTopProps> = ({
         {/* Minimal Audio Prompt Bar */}
         <div className="mt-4 flex items-center justify-center gap-3">
           <button
-            onClick={onToggleSound}
+            onClick={() => onToggleVideoSound(primaryVideo.id)}
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-950 border border-zinc-800 hover:border-[#58A472] text-xs text-zinc-300 hover:text-white transition-all"
           >
-            {globalSound ? (
+            {isPrimarySoundActive ? (
               <>
                 <Volume2 className="w-3.5 h-3.5 text-[#58A472]" />
-                <span className="text-[#58A472] font-medium">Sonido Activado</span>
+                <span className="text-[#58A472] font-medium">Sonido Activado en este clip</span>
               </>
             ) : (
               <>

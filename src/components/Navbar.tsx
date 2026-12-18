@@ -4,14 +4,14 @@ import { Instagram, MessageCircle, Volume2, VolumeX, PartyPopper, LayoutGrid } f
 import { STUDIO_INFO } from '../data/portfolioData';
 
 interface NavbarProps {
-  globalSound: boolean;
-  onToggleSound: () => void;
+  hasActiveSound: boolean;
+  onToggleHeaderSound: () => void;
   onNavigateTo: (id: string) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  globalSound,
-  onToggleSound,
+  hasActiveSound,
+  onToggleHeaderSound,
   onNavigateTo,
 }) => {
   return (
@@ -52,17 +52,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Actions & Social Links */}
           <div className="flex items-center gap-2.5">
-            {/* Global Sound Authorization Button */}
+            {/* Sound Control Button */}
             <button
-              onClick={onToggleSound}
+              onClick={onToggleHeaderSound}
               className={`p-2 rounded-full border transition-all ${
-                globalSound
+                hasActiveSound
                   ? 'bg-[#58A472] text-black border-[#58A472]'
                   : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'
               }`}
-              title={globalSound ? 'Silenciar videos' : 'Activar sonido de videos'}
+              title={hasActiveSound ? 'Silenciar video activo' : 'Activar sonido en el clip inicial'}
             >
-              {globalSound ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              {hasActiveSound ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
 
             {/* Instagram @diospro */}

@@ -9,16 +9,20 @@ import { HeroVideoTop } from './components/HeroVideoTop';
 import { SocialEventsSection } from './components/SocialEventsSection';
 import { ContactSection } from './components/ContactSection';
 import { MinimalLightbox } from './components/MinimalLightbox';
-import { ProjectPhoto, STUDIO_INFO } from './data/portfolioData';
+import { ProjectPhoto, SOCIAL_VIDEOS, STUDIO_INFO } from './data/portfolioData';
 import { MessageCircle, Instagram } from 'lucide-react';
 
 export default function App() {
-  const [globalSound, setGlobalSound] = useState<boolean>(false);
+  const [activeSoundVideoId, setActiveSoundVideoId] = useState<string | null>(null);
   const [lightboxPhoto, setLightboxPhoto] = useState<ProjectPhoto | null>(null);
   const [lightboxVideoId, setLightboxVideoId] = useState<string | null>(null);
 
-  const handleToggleSound = () => {
-    setGlobalSound((prev) => !prev);
+  const handleToggleVideoSound = (videoId: string) => {
+    setActiveSoundVideoId((prev) => (prev === videoId ? null : videoId));
+  };
+
+  const handleToggleHeaderSound = () => {
+    setActiveSoundVideoId((prev) => (prev ? null : SOCIAL_VIDEOS[0]?.id ?? null));
   };
 
   const handleNavigateTo = (id: string) => {
@@ -33,8 +37,8 @@ export default function App() {
       
       {/* Top Navbar with Official Logo */}
       <Navbar
-        globalSound={globalSound}
-        onToggleSound={handleToggleSound}
+        hasActiveSound={activeSoundVideoId !== null}
+        onToggleHeaderSound={handleToggleHeaderSound}
         onNavigateTo={handleNavigateTo}
       />
 
@@ -42,15 +46,15 @@ export default function App() {
       <main className="pb-12">
         {/* 1. First Clip Seen at Top (_CzqDfNtfOM) with Official Logo & Autoplay */}
         <HeroVideoTop
-          globalSound={globalSound}
-          onToggleSound={handleToggleSound}
+          activeSoundVideoId={activeSoundVideoId}
+          onToggleVideoSound={handleToggleVideoSound}
         />
 
-        {/* 2. Social Events Photography Gallery (13 Photos with zero text description) + Final Clip (M3EDJFh2gjM) */}
+        {/* 2. Social Events Photography Gallery + Final Clips */}
         <SocialEventsSection
           onOpenPhoto={(photo) => setLightboxPhoto(photo)}
-          globalSound={globalSound}
-          onToggleSound={handleToggleSound}
+          activeSoundVideoId={activeSoundVideoId}
+          onToggleVideoSound={handleToggleVideoSound}
         />
 
         {/* 3. Contact with @diospro, WhatsApp and Email */}
